@@ -1,6 +1,8 @@
 import { NgModule } from '@angular/core';
 import { SharedLibComponent } from './shared-lib.component';
-import { EnvService } from './services/env.service';
+import { SharedLibInitializerService } from './services/shared-lib-initializer.service';
+import { EqualUIService } from './services/eq.service';
+import { from } from 'rxjs';
 import { MenuListItemComponent } from './components/menu-list-item/menu-list-item.component';
 import { HeaderComponent } from './components/header/header.component';
 import { FooterComponent } from './components/footer/footer.component';
@@ -29,7 +31,7 @@ import { ClickOutDirective } from './directives/clickOut.directive';
 
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { HttpClientModule, HttpClient } from '@angular/common/http';
+import { HttpClientModule } from '@angular/common/http';
 
 
 import { MatNativeDateModule, MatRippleModule } from '@angular/material/core';
@@ -68,7 +70,6 @@ import { MatPaginatorModule } from '@angular/material/paginator';
 
 
 import { TranslateModule, TranslateLoader, TranslateService } from '@ngx-translate/core';
-import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 
 import { QuillModule } from 'ngx-quill'
 import { MarkdownModule } from 'ngx-markdown';
@@ -98,8 +99,10 @@ const sharedComponents = [
 ];
 
 // AoT requires an exported function for factories
-export function HttpLoaderFactory(http: HttpClient) {
-  return new TranslateHttpLoader(http, '/assets/i18n/', '.json');
+export function HttpLoaderFactory(equal: EqualUIService): TranslateLoader {
+  return {
+    getTranslation: (lang: string) => from(equal.getTranslations(lang))
+  };
 }
 
 @NgModule({
@@ -125,7 +128,7 @@ export function HttpLoaderFactory(http: HttpClient) {
             loader: {
                 provide: TranslateLoader,
                 useFactory: HttpLoaderFactory,
-                deps: [HttpClient],
+                deps: [EqualUIService],
             },
             isolate: false
         })
@@ -133,14 +136,8 @@ export function HttpLoaderFactory(http: HttpClient) {
     exports: [...sharedComponents, ...angularModules, ...materialModules, QuillModule]
 })
 export class SharedLibModule {
-    // #todo - this list should match the available locales
-    constructor(private translate: TranslateService, private env:EnvService) {
-        // translate.addLangs(["en", "fr", "nl"]);
-        translate.addLangs(["en", "fr"]);
-        (async () => {
-            const environment = await env.getEnv();
-            translate.setDefaultLang(environment.lang);
-        })();
+    constructor(translate: TranslateService, initializer: SharedLibInitializerService) {
+        void initializer.initialize(translate);
     }
 
 }
