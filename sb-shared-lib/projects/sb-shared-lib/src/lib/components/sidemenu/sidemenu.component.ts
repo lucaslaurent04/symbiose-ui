@@ -636,7 +636,9 @@ export class AppSideMenuComponent implements OnInit {
                         url.pathname = routeUrl.pathname;
                         url.search = routeUrl.search;
                     }
-                    url.searchParams.set('context', JSON.stringify(descriptor.context));
+                    if(descriptor.context) {
+                        url.searchParams.set('context', JSON.stringify(descriptor.context));
+                    }
                     url.hash = '';
                 }
                 window.open(url.toString(), '_blank', 'noopener');
