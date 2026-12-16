@@ -574,7 +574,7 @@ export class AppSideMenuComponent implements OnInit {
             // handle absolute routes
             if(item.hasOwnProperty('absolute') && item.absolute) {
                 let url_target = '_self';
-                if(event.ctrlKey) {
+                if(event.ctrlKey || event.metaKey) {
                     url_target = '_blank';
                 }
                 else if(item.hasOwnProperty('target')) {
@@ -592,7 +592,7 @@ export class AppSideMenuComponent implements OnInit {
             if(descriptor.hasOwnProperty('route') && descriptor.route) {
                 url += '/#' + descriptor.route
             }
-            window.open(url, event.ctrlKey ? '_blank' : '_self');
+            window.open(url, (event.ctrlKey || event.metaKey) ? '_blank' : '_self');
             // bye-bye
             return;
         }
@@ -621,7 +621,7 @@ export class AppSideMenuComponent implements OnInit {
             if(event.ctrlKey || event.metaKey) {
                 const url = new URL(window.location.href);
                 const route = descriptor.route ?? '';
-                const contextQuery = new URLSearchParams({context: JSON.stringify(descriptor.context)}).toString();
+                const contextQuery = descriptor.context ? new URLSearchParams({context: JSON.stringify(descriptor.context)}).toString() : '';
 
                 const usesHashRouting = /^#\//.test(url.hash);
                 if(usesHashRouting) {
@@ -636,7 +636,7 @@ export class AppSideMenuComponent implements OnInit {
                         url.pathname = routeUrl.pathname;
                         url.search = routeUrl.search;
                     }
-                    url.searchParams.set('context', JSON.stringify(descriptor));
+                    url.searchParams.set('context', JSON.stringify(descriptor.context));
                     url.hash = '';
                 }
                 window.open(url.toString(), '_blank', 'noopener');
