@@ -1,4 +1,5 @@
 import { Component, OnInit, Output, EventEmitter, NgZone, ChangeDetectorRef, TemplateRef, ViewChild } from '@angular/core';
+import { Location } from '@angular/common';
 import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { debounceTime } from 'rxjs/operators';
@@ -64,6 +65,7 @@ export class AppSideMenuComponent implements OnInit {
     constructor(
         private cd:ChangeDetectorRef,
         private context: ContextService,
+        private location: Location,
         private router: Router,
         private api: ApiService,
         private auth: AuthService,
@@ -632,12 +634,16 @@ export class AppSideMenuComponent implements OnInit {
                 else {
                     // examples: /booking/42/option?context=... or /app/current-route?context=...
                     if(route) {
-                        const routeUrl = new URL(route, url.origin);
+                        const externalRoute = this.location.prepareExternalUrl(route);
+                        const routeUrl = new URL(externalRoute, url.origin);
                         url.pathname = routeUrl.pathname;
                         url.search = routeUrl.search;
                     }
                     if(descriptor.context) {
                         url.searchParams.set('context', JSON.stringify(descriptor.context));
+                    }
+                    else {
+                        url.searchParams.delete('context');
                     }
                     url.hash = '';
                 }
