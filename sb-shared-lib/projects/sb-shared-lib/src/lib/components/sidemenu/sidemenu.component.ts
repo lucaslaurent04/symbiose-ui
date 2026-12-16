@@ -618,10 +618,10 @@ export class AppSideMenuComponent implements OnInit {
         }
 
         if(Object.keys(descriptor).length) {
-            if(event.ctrlKey) {
+            if(event.ctrlKey || event.metaKey) {
                 const url = new URL(window.location.href);
                 const route = descriptor.route ?? '';
-                const contextQuery = new URLSearchParams({context: JSON.stringify(descriptor)}).toString();
+                const contextQuery = new URLSearchParams({context: JSON.stringify(descriptor.context)}).toString();
 
                 const usesHashRouting = /^#\//.test(url.hash);
                 if(usesHashRouting) {
